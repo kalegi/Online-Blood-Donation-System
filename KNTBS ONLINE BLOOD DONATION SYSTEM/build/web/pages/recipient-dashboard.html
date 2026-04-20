@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipient Dashboard – KNBTS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#C0392B;--red-dark:#96281B;--red-glow:rgba(192,57,43,.12);--cream:#FAF6F1;--ink:#1A1209;--sand:#E8DDD0;--white:#fff;--green:#27AE60;--orange:#E67E22;--blue:#2980B9;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:#F4F0EB;color:var(--ink);display:flex;min-height:100vh;}
+  .sidebar{width:260px;background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:2rem 1.5rem;position:fixed;top:0;left:0;bottom:0;z-index:50;}
+  .s-logo{display:flex;align-items:center;gap:.7rem;margin-bottom:2.5rem;}
+  .s-logo .drop{width:36px;height:36px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;}
+  .s-logo h1{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff;}
+  .s-role{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1.2rem;}
+  .s-nav{list-style:none;flex:1;}
+  .s-nav li{margin-bottom:.3rem;}
+  .s-nav a{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.6);font-size:.88rem;font-weight:500;transition:.2s;}
+  .s-nav a:hover,.s-nav a.active{background:rgba(255,255,255,.08);color:#fff;}
+  .s-nav a.active{background:var(--red);color:#fff;}
+  .s-nav .icon{font-size:1rem;width:20px;text-align:center;}
+  .s-user{display:flex;align-items:center;gap:.8rem;padding:.9rem;background:rgba(255,255,255,.06);border-radius:10px;margin-top:auto;}
+  .s-avatar{width:38px;height:38px;background:#2980B9;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;}
+  .s-user-info h4{font-size:.85rem;font-weight:600;}
+  .s-user-info p{font-size:.72rem;opacity:.5;}
+  .s-badge{background:var(--red);color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;margin-left:auto;}
+  .main{margin-left:260px;flex:1;padding:2rem;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+  .topbar h2{font-family:'Playfair Display',serif;font-size:1.6rem;}
+  .topbar-right{display:flex;align-items:center;gap:.8rem;}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;border:none;}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-red:hover{background:var(--red-dark);}
+  .btn-outline{background:transparent;border:1.5px solid var(--sand);color:var(--ink);}
+  .btn-outline:hover{border-color:var(--red);color:var(--red);}
+  .panel{background:var(--white);border-radius:16px;padding:1.8rem;border:1px solid var(--sand);}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;}
+  .panel-header h3{font-family:'Playfair Display',serif;font-size:1.1rem;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+  .form-group{margin-bottom:1rem;}
+  .form-group label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.35rem;opacity:.7;}
+  .form-group select,.form-group input{width:100%;padding:.7rem .9rem;border:1.5px solid var(--sand);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.88rem;background:var(--cream);outline:none;transition:.2s;}
+  .form-group select:focus,.form-group input:focus{border-color:var(--red);}
+  .data-table{width:100%;border-collapse:collapse;}
+  .data-table th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.4;text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--sand);}
+  .data-table td{padding:.85rem .8rem;font-size:.85rem;border-bottom:1px solid #F0EBE5;}
+  .data-table tr:last-child td{border-bottom:none;}
+  .td-badge{font-size:.7rem;font-weight:700;padding:.22rem .6rem;border-radius:999px;}
+  .b-good{background:#EAFAF1;color:var(--green);}
+  .b-low{background:#FEF9E7;color:var(--orange);}
+  .b-crit{background:#FDEDEC;color:var(--red);}
+  .b-pend{background:#EBF5FB;color:var(--blue);}
+  .b-cancel{background:#F2F3F4;color:#666;}
+
+  /* SEARCH BAR */
+  .search-hero{background:linear-gradient(135deg,var(--ink),#3a1a0a);border-radius:20px;padding:2.5rem;margin-bottom:2rem;color:#fff;}
+  .search-hero h3{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:.5rem;}
+  .search-hero p{font-size:.9rem;opacity:.65;margin-bottom:1.8rem;}
+  .search-bar{display:grid;grid-template-columns:1fr 1fr auto;gap:.8rem;align-items:end;}
+  .search-bar select,.search-bar input{padding:.75rem 1rem;border:1.5px solid rgba(255,255,255,.15);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;background:rgba(255,255,255,.1);color:#fff;outline:none;transition:.2s;}
+  .search-bar select:focus,.search-bar input:focus{border-color:var(--red);}
+  .search-bar option{color:var(--ink);background:#fff;}
+  .search-bar select::placeholder,.search-bar input::placeholder{color:rgba(255,255,255,.45);}
+
+  /* MAP AREA */
+  .map-area{background:#E8F4FD;border-radius:14px;height:350px;width:100%;border:1px solid #AED6F1;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+
+  /* RESULT CARDS */
+  .results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;margin-bottom:2rem;}
+  .result-card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:1.5rem;transition:.2s;cursor:pointer;}
+  .result-card:hover{box-shadow:0 6px 24px rgba(26,18,9,.1);transform:translateY(-2px);border-color:var(--red);}
+  .rc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}
+  .rc-header h4{font-weight:700;font-size:.95rem;}
+  .rc-dist{font-size:.75rem;background:var(--cream);padding:.2rem .6rem;border-radius:999px;color:var(--ink);opacity:.7;}
+  .rc-types{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;}
+  .type-chip{padding:.25rem .6rem;border-radius:6px;font-size:.72rem;font-weight:700;}
+  .type-chip.good{background:#EAFAF1;color:var(--green);}
+  .type-chip.low{background:#FEF9E7;color:var(--orange);}
+  .type-chip.crit{background:#FDEDEC;color:var(--red);}
+  .rc-footer{display:flex;gap:.5rem;}
+
+  /* REQUEST FORM */
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+  .urgency-select{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:1rem;}
+  .urgency-btn{padding:.55rem;border:1.5px solid var(--sand);border-radius:8px;text-align:center;font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s;background:transparent;}
+  .urgency-btn.routine.active{border-color:var(--blue);background:#EBF5FB;color:var(--blue);}
+  .urgency-btn.urgent.active{border-color:var(--orange);background:#FEF9E7;color:var(--orange);}
+  .urgency-btn.emergency.active{border-color:var(--red);background:#FDEDEC;color:var(--red);}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="s-logo">
+    <div class="drop"><span style="transform:rotate(45deg);color:#fff;">🩸</span></div>
+    <h1>KNBTS</h1>
+  </div>
+  <div class="s-role">Recipient / Hospital</div>
+  <ul class="s-nav">
+    <li><a href="#" class="active" onclick="showTab('search')"><span class="icon">🔍</span> Find Blood</a></li>
+    <li><a href="#" onclick="showTab('request')"><span class="icon">🆘</span> Submit Request</a></li>
+    <li><a href="#" onclick="showTab('my-requests')"><span class="icon">📋</span> My Requests</a></li>
+    <li><a href="#" onclick="showTab('notifications')"><span class="icon">🔔</span> Notifications <span class="s-badge" id="s-badge-notif">--</span></a></li>
+    <li><a href="#" onclick="showTab('profile')"><span class="icon">🏥</span> My Profile</a></li>
+    <li style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+        <a href="../api/auth/logout" style="color: #E74C3C; font-weight: 700;">
+            <span class="icon">🚪</span> Sign Out
+        </a>
+    </li>
+  </ul>
+  <div class="s-user">
+    <div class="s-avatar" id="s-avatar">--</div>
+    <div class="s-user-info"><h4 id="s-hosp-name">--</h4><p id="s-hosp-type">--</p></div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <div id="tab-search">
+    <div class="topbar"><h2>Find Blood</h2><div class="topbar-right"><button class="btn btn-red" onclick="showTab('request')">🆘 Submit Request</button></div></div>
+    <div class="search-hero">
+      <h3>Search Blood Availability</h3>
+      <p>Find the blood type you need at KNBTS centers across Kenya — real-time stock levels.</p>
+      <div class="search-bar">
+        <div class="form-group" style="margin:0;">
+          <label style="color:rgba(255,255,255,.6);">Blood Type Needed</label>
+          <select id="typeSelect"><option value="">All Types</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label style="color:rgba(255,255,255,.6);">Location / County</label>
+          <input type="text" id="locationInput" placeholder="e.g. Nairobi, Nakuru...">
+        </div>
+        <button class="btn btn-red" style="height:46px;" onclick="runSearch()">🔍 Search</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:2rem;">
+      <div class="panel-header"><h3 id="map-results-count">Blood Centers Map</h3><span style="font-size:.75rem;opacity:.5;">Google Maps Integration</span></div>
+      <div class="map-area" id="map-area"></div>
+    </div>
+
+    <div id="search-results">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1.2rem;" id="results-header-text">All KNBTS Centers</h3>
+      <div class="results-grid" id="results-grid-container">
+         </div>
+    </div>
+  </div>
+
+  <div id="tab-request" style="display:none;">
+    <div class="topbar"><h2>Submit Blood Request</h2></div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3>Blood Request Form</h3></div>
+        <div class="form-group"><label>Hospital / Facility Name</label><input type="text" id="req-hosp-name" placeholder="Facility Name" readonly style="background:#E8DDD0; opacity: 0.8;"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Blood Type Required</label>
+            <select id="req-blood-type"><option>Select</option><option>O-</option><option>O+</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
+          </div>
+          <div class="form-group"><label>Units Needed</label><input type="number" id="req-units" min="1"></div>
+        </div>
+        <div class="form-group"><label>Urgency Level</label>
+          <div class="urgency-select">
+            <div class="urgency-btn routine active" onclick="setUrgency(this,'routine')">📋 Routine</div>
+            <div class="urgency-btn urgent" onclick="setUrgency(this,'urgent')">⚠️ Urgent</div>
+            <div class="urgency-btn emergency" onclick="setUrgency(this,'emergency')">🚨 Emergency</div>
+          </div>
+        </div>
+        <div class="form-group"><label>Patient Reference / Case #</label><input type="text" id="req-pat-ref" placeholder="e.g. PAT-2026-0312"></div>
+        <div class="form-group"><label>Required By (Date)</label><input type="date" id="req-date"></div>
+        <div class="form-group"><label>Additional Notes</label><input type="text" id="req-notes" placeholder="Clinical context or special requirements..."></div>
+        <button class="btn btn-red" style="width:100%;justify-content:center;margin-top:.5rem;" onclick="submitRequest()">Submit Blood Request</button>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:1.5rem;">
+          <div class="panel-header"><h3>Request Guidelines</h3></div>
+          <ul style="font-size:.83rem;opacity:.7;line-height:2;padding-left:1.2rem;">
+            <li>Emergency requests are prioritized within 2 hours</li>
+            <li>Urgent requests processed within 24 hours</li>
+            <li>Routine requests processed within 3–5 business days</li>
+            <li>You will receive an email notification on status updates</li>
+            <li>Contact admin directly for inter-center blood transfers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-my-requests" style="display:none;">
+    <div class="topbar"><h2>My Blood Requests</h2><div class="topbar-right"><button class="btn btn-red" onclick="showTab('request')">+ New Request</button></div></div>
+    <div class="panel">
+      <table class="data-table">
+        <thead><tr><th>Request ID</th><th>Blood Type</th><th>Units</th><th>Urgency</th><th>Date</th><th>Status</th><th>Tracking</th></tr></thead>
+        <tbody id="my-reqs-table-body">
+           </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-notifications" style="display:none;">
+    <div class="topbar"><h2>Notifications</h2></div>
+    <div class="panel" id="recip-notif-container">
+       <p style="opacity: 0.6;">No new notifications.</p>
+    </div>
+  </div>
+
+  <div id="tab-profile" style="display:none;">
+    <div class="topbar"><h2>Hospital Profile</h2><div class="topbar-right"><button class="btn btn-red">Save Changes</button></div></div>
+    <div class="panel">
+      <div class="panel-header"><h3>Facility Information</h3></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group"><label>Facility Name</label><input type="text" id="prof-hosp-name" placeholder="Facility Name"></div>
+        <div class="form-group"><label>Facility Type</label><select id="prof-hosp-type"><option>Hospital</option><option>Clinic</option></select></div>
+        <div class="form-group"><label>Contact Email</label><input type="email" id="prof-hosp-email" placeholder="Email"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="prof-hosp-phone" placeholder="Phone"></div>
+        <div class="form-group"><label>County</label><input type="text" id="prof-hosp-county" placeholder="County"></div>
+        <div class="form-group"><label>SHA Number</label><input type="text" id="prof-hosp-sha" placeholder="SHA Number"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="request-success" style="display:none;position:fixed;inset:0;background:rgba(26,18,9,.6);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:20px;padding:2.5rem;max-width:400px;width:90%;text-align:center;">
+    <div style="font-size:3rem;margin-bottom:1rem;">🩸</div>
+    <h2 style="font-family:'Playfair Display',serif;margin-bottom:.5rem;">Request Submitted!</h2>
+    <p style="opacity:.65;font-size:.9rem;margin-bottom:1.5rem;">Your blood request has been submitted. The KNBTS admin team will process it within the urgency timeframe.</p>
+    <button class="btn btn-red" style="width:100%;justify-content:center;" onclick="document.getElementById('request-success').style.display='none';showTab('my-requests')">Track Request →</button>
+  </div>
+</div>
+
+<script src="https://maps.googleapis.com/maps/api/js?callback=initMap" async defer></script>
+
+<script>
+let currentUrgency = 'routine';
+let map;
+let markersArray = [];
+
+// --- MAP INITIALIZATION ---
+window.initMap = function() {
+    if (typeof google === 'undefined') return; 
+    
+    const kenyaCenter = { lat: 0.0236, lng: 37.9062 };
+    const mapElement = document.getElementById('map-area');
+    
+    if (mapElement) {
+        map = new google.maps.Map(mapElement, {
+            zoom: 6,
+            center: kenyaCenter,
+            mapTypeId: 'roadmap',
+            disableDefaultUI: true,
+            zoomControl: true
+        });
+    }
+};
+
+// --- UI NAVIGATION ---
+function showTab(name){
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById('tab-'+name).style.display='block';
+  document.querySelectorAll('.s-nav a').forEach(a=>a.classList.remove('active'));
+  
+  document.querySelectorAll('.s-nav a').forEach(a => {
+      if(a.getAttribute('onclick') && a.getAttribute('onclick').includes(name)){
+          a.classList.add('active');
+      }
+  });
+
+  if(name === 'my-requests') {
+      loadMyRequests();
+  }
+}
+
+function setUrgency(el, type){
+  document.querySelectorAll('.urgency-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentUrgency = type; 
+}
+
+// --- SECURITY & AUTO-LOAD ON STARTUP ---
+document.addEventListener("DOMContentLoaded", function() {
+    fetch('../api/auth/session') 
+        .then(response => {
+            if (!response.ok) {
+                window.location.replace('../index.html'); 
+                throw new Error("Unauthorized");
+            }
+            return response.json();
+        })
+        .then(userData => {
+            const orgName = userData.firstName || "Hospital"; 
+            document.getElementById('s-hosp-name').innerText = orgName;
+            document.getElementById('req-hosp-name').value = orgName; 
+            document.getElementById('s-hosp-type').innerText = userData.role || "Recipient";
+            document.getElementById('s-avatar').innerText = "🏥";
+            
+            loadMyRequests();
+            runSearch(); 
+        })
+        .catch(error => {
+            console.log("Dashboard loaded in dev mode.");
+            runSearch(); 
+        });
+});
+
+// --- ROBUST SEARCH LOGIC ---
+function runSearch() {
+    // 1. Give visual feedback that the button was clicked
+    const searchBtn = document.querySelector('.search-bar .btn-red');
+    const originalText = searchBtn.innerHTML;
+    searchBtn.innerHTML = '⏳ Searching...';
+
+    const type = document.getElementById('typeSelect').value;
+    const loc = document.getElementById('locationInput').value;
+    const grid = document.getElementById('results-grid-container');
+
+    // 2. Automatically scroll down so results are not hidden below the map
+    document.getElementById('search-results').scrollIntoView({ behavior: 'smooth' });
+    grid.innerHTML = '<p style="opacity:0.6; padding: 1rem;">Querying KNBTS database...</p>';
+
+    fetch(`../api/blood/search?bloodType=${encodeURIComponent(type)}&county=${encodeURIComponent(loc)}`)
+    .then(res => {
+        if (!res.ok) throw new Error("Server returned status: " + res.status);
+        return res.json();
+    })
+    .then(data => {
+        searchBtn.innerHTML = originalText; // Reset button text
+        
+        // 3. Catch hidden Java/SQL errors and force them into a popup
+        if (data.error) {
+            alert("Database Error: " + data.error);
+            throw new Error(data.error);
+        }
+        
+        const centers = {};
+        data.forEach(row => {
+            if (!centers[row.centerId]) {
+                centers[row.centerId] = { name: row.name, county: row.county, lat: row.lat, lng: row.lng, inventory: [] };
+            }
+            centers[row.centerId].inventory.push({ bloodType: row.bloodType, units: row.units });
+        });
+
+        const centerArray = Object.values(centers);
+        grid.innerHTML = centerArray.length ? "" : '<div style="grid-column: 1/-1; padding: 2rem; background: #fff; border-radius: 10px;">No blood found matching your search.</div>';
+        
+        if (typeof markersArray !== 'undefined') {
+            markersArray.forEach(m => m.setMap(null));
+            markersArray = [];
+        }
+
+        centerArray.forEach(center => {
+            let chipsHtml = '';
+            let totalStock = 0;
+            center.inventory.forEach(inv => {
+                totalStock += inv.units;
+                let stockClass = inv.units > 10 ? 'good' : (inv.units > 3 ? 'low' : 'crit');
+                chipsHtml += `<span class="type-chip ${stockClass}" style="margin-right: 5px; margin-bottom: 5px; display:inline-block;">${inv.bloodType}: ${inv.units} Units</span>`;
+            });
+
+            grid.innerHTML += `
+                <div class="result-card" onclick="zoomToCenter(${center.lat}, ${center.lng})">
+                    <div class="rc-header"><h4>${center.name}</h4><span class="rc-dist">${center.county}</span></div>
+                    <div class="rc-types">${chipsHtml}</div>
+                    <div style="font-size: 0.8rem; margin-bottom: 12px; color: #666;">Total Stock: ${totalStock} Units</div>
+                    <button class="btn btn-red" style="width:100%" onclick="autoFillRequest('${center.inventory[0].bloodType}'); event.stopPropagation();">Request Blood</button>
+                </div>`;
+
+            if (typeof google !== 'undefined' && map && center.lat && center.lng) {
+                const marker = new google.maps.Marker({
+                    position: { lat: parseFloat(center.lat), lng: parseFloat(center.lng) },
+                    map: map,
+                    title: center.name
+                });
+                markersArray.push(marker);
+            }
+        });
+    })
+    .catch(err => {
+        searchBtn.innerHTML = originalText;
+        grid.innerHTML = `<p style="color:red; font-weight:bold; padding: 1rem;">Failed to load data.</p>`;
+        
+        // This popup ensures you know exactly why it failed
+        alert("Search Failed: " + err.message + "\n\nIf it says '404', Tomcat is not running properly. If it says 'Table doesn't exist', you need to run the SQL script.");
+        console.error(err);
+    });
+}
+
+function zoomToCenter(lat, lng) {
+    if(typeof google !== 'undefined' && map && lat && lng) {
+        map.setZoom(13);
+        map.panTo({lat: parseFloat(lat), lng: parseFloat(lng)});
+    }
+}
+
+function autoFillRequest(bloodType) {
+    showTab('request');
+    const typeSelect = document.getElementById('req-blood-type');
+    if(typeSelect && bloodType !== 'Select') {
+        typeSelect.value = bloodType; 
+    }
+    window.scrollTo(0,0);
+}
+
+// --- SUBMIT BLOOD REQUEST ---
+function submitRequest(){
+    const bloodType = document.getElementById('req-blood-type').value;
+    const units = document.getElementById('req-units').value;
+    const date = document.getElementById('req-date').value;
+    const patRef = document.getElementById('req-pat-ref').value;
+    const notes = document.getElementById('req-notes').value;
+
+    if (!bloodType || bloodType === "Select" || !units || !date) {
+        alert("Please fill out the Blood Type, Units, and Required Date.");
+        return;
+    }
+
+    const params = new URLSearchParams();
+    params.append('bloodType', bloodType);
+    params.append('units', units);
+    params.append('urgency', currentUrgency);
+    params.append('requiredDate', date);
+    params.append('patientRef', patRef);
+    params.append('notes', notes);
+
+    fetch('../api/recipient/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            document.getElementById('request-success').style.display = 'flex';
+            document.getElementById('req-units').value = '';
+            document.getElementById('req-date').value = '';
+            document.getElementById('req-pat-ref').value = '';
+            document.getElementById('req-notes').value = '';
+        } else {
+            alert("Error submitting request: " + data.message);
+        }
+    })
+    .catch(err => {
+        alert("System offline. Could not submit request.");
+        console.error("Submit error:", err);
+    });
+}
+
+// --- LOAD MY REQUESTS ---
+function loadMyRequests() {
+    const tbody = document.getElementById('my-reqs-table-body');
+    if (!tbody) return;
+
+    fetch('../api/recipient/requests')
+    .then(res => res.json())
+    .then(data => {
+        tbody.innerHTML = '';
+        if (!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;opacity:0.5;padding:2rem;">No requests submitted yet.</td></tr>';
+            return;
+        }
+        data.forEach(req => {
+            let badgeClass = 'b-pend';
+            if (req.status === 'APPROVED' || req.status === 'FULFILLED') badgeClass = 'b-good';
+            if (req.status === 'REJECTED' || req.status === 'DENIED')   badgeClass = 'b-crit';
+            if (req.status === 'PROCESSING')  badgeClass = 'b-low';
+            if (req.status === 'CANCELLED')   badgeClass = 'b-cancel';
+
+            // Cancel button only shown for PENDING requests
+            const cancelBtn = (req.status === 'PENDING')
+                ? `<button onclick="cancelRequest(${req.id})"
+                     style="padding:.25rem .7rem;border-radius:6px;font-size:.72rem;font-weight:700;
+                            cursor:pointer;border:1.5px solid #C0392B;background:transparent;
+                            color:#C0392B;transition:.2s;"
+                     onmouseover="this.style.background='#C0392B';this.style.color='#fff';"
+                     onmouseout="this.style.background='transparent';this.style.color='#C0392B';">
+                     Cancel
+                   </button>`
+                : `<span style="font-size:.75rem;opacity:.4;">${req.status === 'CANCELLED' ? 'Cancelled' : '—'}</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>#REQ-${req.id}</td>
+                    <td><strong>${req.bloodType}</strong></td>
+                    <td>${req.units}</td>
+                    <td style="text-transform:capitalize;">${req.urgency}</td>
+                    <td>${req.date}</td>
+                    <td><span class="td-badge ${badgeClass}">${req.status}</span></td>
+                    <td>${cancelBtn}</td>
+                </tr>`;
+        });
+    })
+    .catch(() => {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Failed to load requests.</td></tr>';
+    });
+}
+
+function cancelRequest(requestId) {
+    if (!confirm('Are you sure you want to cancel this blood request?\nOnly PENDING requests can be cancelled.')) return;
+    const params = new URLSearchParams({ action: 'cancel', requestId });
+    fetch('../api/recipient/requests', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: params })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                alert('\u2705 Blood request cancelled successfully.');
+                loadMyRequests();
+            } else {
+                alert('\u274c ' + res.message);
+            }
+        })
+        .catch(() => alert('Could not connect to server. Please try again.'));
+}
+</script>
+</body>
+</html>

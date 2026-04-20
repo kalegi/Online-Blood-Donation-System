@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KNBTS – Kenya National Blood Transfusion Services</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #C0392B;
+      --red-dark: #96281B;
+      --red-glow: rgba(192,57,43,0.18);
+      --cream: #FAF6F1;
+      --ink: #1A1209;
+      --sand: #E8DDD0;
+      --white: #FFFFFF;
+      --shadow: 0 8px 40px rgba(26,18,9,0.13);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 5%;
+      background: rgba(250,246,241,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sand);
+    }
+    .nav-logo { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+    .nav-logo .drop { width: 36px; height: 36px; background: var(--red); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; }
+    .nav-logo .drop span { transform: rotate(45deg); color: #fff; font-size: 1rem; }
+    .nav-logo h1 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--ink); letter-spacing: -.02em; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--ink); font-size: .9rem; font-weight: 500; opacity: .7; transition: .2s; }
+    .nav-links a:hover { opacity: 1; color: var(--red); }
+    .nav-cta { display: flex; gap: .8rem; }
+    .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1.3rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 600; cursor: pointer; transition: .2s; text-decoration: none; border: none; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--red); color: var(--red); }
+    .btn-outline:hover { background: var(--red); color: #fff; }
+    .btn-solid { background: var(--red); color: #fff; }
+    .btn-solid:hover { background: var(--red-dark); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 7rem 5% 4rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(192,57,43,.12) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 90% 80%, rgba(192,57,43,.08) 0%, transparent 60%);
+    }
+    .hero-cells { position: absolute; inset: 0; pointer-events: none; }
+    .hero-cells svg { width: 100%; height: 100%; opacity: .04; }
+    .hero-content { position: relative; z-index: 2; max-width: 620px; }
+    .hero-tag { display: inline-flex; align-items: center; gap: .5rem; background: var(--red-glow); border: 1px solid rgba(192,57,43,.3); color: var(--red); padding: .4rem 1rem; border-radius: 999px; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1.8rem; }
+    .hero-tag .pulse { width: 8px; height: 8px; background: var(--red); border-radius: 50%; animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: .6; } }
+    h2.hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 6vw, 4.8rem); line-height: 1.05; letter-spacing: -.03em; margin-bottom: 1.4rem; }
+    h2.hero-title em { font-style: normal; color: var(--red); }
+    .hero-sub { font-size: 1.1rem; line-height: 1.7; opacity: .7; max-width: 480px; margin-bottom: 2.5rem; }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-actions .btn { padding: .75rem 1.8rem; font-size: .95rem; }
+    .hero-stats { display: flex; gap: 3rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--sand); }
+    .stat-item h3 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--red); }
+    .stat-item p { font-size: .82rem; opacity: .6; margin-top: .2rem; }
+
+    .hero-visual {
+      position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+      width: min(500px, 45vw); pointer-events: none;
+    }
+    .blood-drop-big {
+      width: 100%; aspect-ratio: 3/4;
+      background: radial-gradient(ellipse at 35% 30%, rgba(255,120,100,.5), var(--red) 60%, var(--red-dark));
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      box-shadow: 0 30px 80px rgba(192,57,43,.35);
+      animation: float 6s ease-in-out infinite;
+      display: flex; align-items: center; justify-content: center;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    .drop-inner { color: rgba(255,255,255,.15); font-size: 8rem; }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 6rem 5%; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: .8rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; letter-spacing: -.025em; margin-bottom: 1rem; }
+    .section-sub { font-size: 1rem; line-height: 1.75; opacity: .65; max-width: 560px; }
+
+    /* ── PORTAL CARDS ── */
+    .portals { background: var(--ink); color: #fff; position: relative; overflow: hidden; }
+    .portals::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 70% at 10% 50%, rgba(192,57,43,.2),transparent);
+    }
+    .portals-inner { position: relative; z-index: 1; }
+    .portals-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .portal-card {
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; padding: 2.2rem;
+      transition: .3s; cursor: pointer; text-decoration: none; color: #fff; display: block;
+      position: relative; overflow: hidden;
+    }
+    .portal-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,rgba(192,57,43,.12),transparent); opacity: 0; transition: .3s; }
+    .portal-card:hover { transform: translateY(-4px); border-color: rgba(192,57,43,.5); }
+    .portal-card:hover::after { opacity: 1; }
+    .portal-icon { width: 52px; height: 52px; background: var(--red-glow); border: 1px solid rgba(192,57,43,.4); border-radius: 12px; display: grid; place-items: center; font-size: 1.5rem; margin-bottom: 1.5rem; }
+    .portal-card h3 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin-bottom: .6rem; }
+    .portal-card p { font-size: .88rem; line-height: 1.65; opacity: .6; }
+    .portal-card .card-link { display: inline-flex; align-items: center; gap: .4rem; color: var(--red); font-size: .85rem; font-weight: 600; margin-top: 1.2rem; }
+
+    /* ── FEATURES ── */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .feat-card { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; padding: 1.8rem; transition: .2s; }
+    .feat-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .feat-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .feat-card h4 { font-family: 'Playfair Display', serif; font-size: 1.05rem; margin-bottom: .4rem; }
+    .feat-card p { font-size: .85rem; line-height: 1.65; opacity: .6; }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--white); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 0; margin-top: 3rem; position: relative; }
+    .steps::before { content: ''; position: absolute; top: 2rem; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg,transparent,var(--sand),var(--red),var(--sand),transparent); z-index: 0; }
+    .step { text-align: center; padding: 0 1.5rem; position: relative; z-index: 1; }
+    .step-num { width: 56px; height: 56px; background: var(--red); color: #fff; border-radius: 50%; display: grid; place-items: center; font-family: 'Playfair Display', serif; font-size: 1.3rem; margin: 0 auto 1.2rem; box-shadow: 0 0 0 6px var(--red-glow); }
+    .step h4 { font-weight: 600; margin-bottom: .4rem; }
+    .step p { font-size: .85rem; opacity: .6; line-height: 1.6; }
+
+    /* ── BLOOD TYPES ── */
+    .blood-types-section { background: linear-gradient(160deg, #1A1209 60%, #2a1008); }
+    .types-grid { display: grid; grid-template-columns: repeat(8,1fr); gap: 1rem; margin-top: 3rem; }
+    @media(max-width:900px){ .types-grid { grid-template-columns: repeat(4,1fr); } }
+    @media(max-width:500px){ .types-grid { grid-template-columns: repeat(2,1fr); } }
+    .type-pill {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px; padding: 1.5rem .5rem; text-align: center;
+      transition: .3s; cursor: default;
+    }
+    .type-pill:hover { background: rgba(192,57,43,.2); border-color: var(--red); }
+    .type-pill .type-label { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #fff; display: block; }
+    .type-pill .type-rh { font-size: .75rem; color: rgba(255,255,255,.5); margin-top: .3rem; }
+
+    /* ── CTA BAND ── */
+    .cta-band { background: var(--red); color: #fff; text-align: center; padding: 5rem 5%; }
+    .cta-band h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem,5vw,3.5rem); margin-bottom: 1rem; }
+    .cta-band p { font-size: 1.05rem; opacity: .85; max-width: 500px; margin: 0 auto 2.5rem; }
+    .cta-band .btn-white { background: #fff; color: var(--red); font-size: 1rem; padding: .8rem 2.2rem; }
+    .cta-band .btn-white:hover { background: var(--cream); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--ink); color: rgba(255,255,255,.6); padding: 3rem 5%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+    footer .f-brand { display: flex; align-items: center; gap: .6rem; color: #fff; font-family: 'Playfair Display', serif; }
+    footer .f-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    footer .f-links a { color: rgba(255,255,255,.5); text-decoration: none; font-size: .85rem; transition: .2s; }
+    footer .f-links a:hover { color: #fff; }
+    
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(26,18,9,.7); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 20px; width: 100%; max-width: 460px;
+      padding: 2.5rem; position: relative; animation: modalIn .25s ease;
+    }
+    @keyframes modalIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-close { position: absolute; top: 1.2rem; right: 1.2rem; background: var(--sand); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: grid; place-items: center; }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: .4rem; }
+    .modal .modal-sub { font-size: .88rem; opacity: .6; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.2rem; position: relative; }
+    .form-group label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: .4rem; opacity: .8; }
+    .form-group input, .form-group select {
+      width: 100%; padding: .75rem 1rem; border: 1.5px solid var(--sand); border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem; background: var(--cream);
+      transition: .2s; outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--red); background: #fff; }
+    .role-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: .5rem; margin-bottom: 1.5rem; }
+    .role-tab { padding: .6rem; border: 1.5px solid var(--sand); border-radius: 8px; text-align: center; font-size: .82rem; font-weight: 600; cursor: pointer; transition: .2s; background: transparent; }
+    .role-tab.active { border-color: var(--red); background: var(--red-glow); color: var(--red); }
+    .modal-footer { text-align: center; font-size: .85rem; margin-top: 1.2rem; opacity: .65; }
+    .modal-footer a { color: var(--red); cursor: pointer; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+
+    /* Eye Icon for Password */
+    .toggle-password { position: absolute; right: 12px; top: 32px; background: none; border: none; font-size: 1.1rem; cursor: pointer; opacity: 0.5; }
+    .toggle-password:hover { opacity: 1; }
+
+    /* Error Alert Box */
+    .error-alert { display: none; background: #FDEDEC; border: 1px solid var(--red); color: var(--red-dark); padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; text-align: center; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="drop"><span>🩸</span></div>
+    <h1>KNBTS</h1>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#portals">Portals</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a class="btn btn-outline" href="#" onclick="openModal('login')">Sign In</a>
+    <a class="btn btn-solid" href="#" onclick="openModal('register')">Register</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-cells">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <circle cx="200" cy="150" r="80" fill="none" stroke="#C0392B" stroke-width="1"/>
+      <circle cx="200" cy="150" r="50" fill="none" stroke="#C0392B" stroke-width=".5"/>
+      <circle cx="1200" cy="700" r="120" fill="none" stroke="#C0392B" stroke-width="1"/>
+      <circle cx="1200" cy="700" r="70" fill="none" stroke="#C0392B" stroke-width=".5"/>
+      <circle cx="700" cy="50" r="40" fill="none" stroke="#C0392B" stroke-width=".5"/>
+      <ellipse cx="900" cy="800" rx="160" ry="60" fill="none" stroke="#C0392B" stroke-width=".5"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span class="pulse"></span>
+      Kenya National Blood Transfusion Services
+    </div>
+    <h2 class="hero-title">Every Drop<br><em>Saves a Life.</em></h2>
+    <p class="hero-sub">A centralized digital platform connecting blood donors, recipients, and blood center administrators across Kenya — real-time, efficient, life-saving.</p>
+    <div class="hero-actions">
+      <a class="btn btn-solid" href="#" onclick="openModal('register')">🩸 Donate Blood</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><h3>6+</h3><p>Regional Centers</p></div>
+      <div class="stat-item"><h3>8</h3><p>Blood Types</p></div>
+      <div class="stat-item"><h3>24/7</h3><p>Real-time Tracking</p></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="blood-drop-big">
+      <div class="drop-inner">♦</div>
+    </div>
+  </div>
+</section>
+
+<section class="portals" id="portals">
+  <div class="portals-inner">
+    <div class="section-label" style="color:rgba(192,57,43,.9)">System Portals</div>
+    <div class="section-title" style="color:#fff">Choose Your Portal</div>
+    <p class="section-sub" style="color:rgba(255,255,255,.55)">Three dedicated access points designed for each role in the blood donation lifecycle.</p>
+    <div class="portals-grid">
+      <a class="portal-card" onclick="openModal('login')">
+        <div class="portal-icon">🫀</div>
+        <h3>Blood Donor</h3>
+        <p>Register, complete health screening, book donation appointments, and track your contribution history across all KNBTS centers.</p>
+        <span class="card-link">Enter Portal →</span>
+      </a>
+      <a class="portal-card" onclick="openModal('login')">
+        <div class="portal-icon">🏥</div>
+        <h3>Recipient / Hospital</h3>
+        <p>Search for specific blood types, view real-time availability at nearby centers, and submit urgent blood requests.</p>
+        <span class="card-link">Enter Portal →</span>
+      </a>
+      <a class="portal-card" onclick="openModal('login')">
+        <div class="portal-icon">⚙️</div>
+        <h3>Administrator</h3>
+        <p>Manage inventory, appointments, donor records, and generate analytics reports for KNBTS operations.</p>
+        <span class="card-link">Enter Portal →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="section-label">Platform Features</div>
+  <div class="section-title">Built for Kenya's<br>Healthcare Needs</div>
+  <p class="section-sub">Comprehensive tools for every stakeholder in the blood donation ecosystem.</p>
+  <div class="features-grid">
+    <div class="feat-card"><div class="feat-icon">📅</div><h4>Appointment Booking</h4><p>Browse available slots at any regional center and schedule donations in seconds.</p></div>
+    <div class="feat-card"><div class="feat-icon">📦</div><h4>Real-Time Inventory</h4><p>Live blood stock levels with expiration alerts and low-supply notifications.</p></div>
+    <div class="feat-card"><div class="feat-icon">📍</div><h4>Location Services</h4><p>Google Maps integration showing nearby centers with directions and availability.</p></div>
+    <div class="feat-card"><div class="feat-icon">📋</div><h4>Health Screening</h4><p>Digital eligibility questionnaire to ensure safe donations before every appointment.</p></div>
+    <div class="feat-card"><div class="feat-icon">🔔</div><h4>Smart Notifications</h4><p>Email alerts for appointments, eligibility updates, and blood request status.</p></div>
+    <div class="feat-card"><div class="feat-icon">📊</div><h4>Analytics Dashboard</h4><p>Donation trends, inventory reports, and donor retention insights for admins.</p></div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="section-label">Process</div>
+  <div class="section-title">How It Works</div>
+  <p class="section-sub">From registration to donation — a seamless digital experience.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><h4>Register</h4><p>Create your secure account and complete your donor or recipient profile.</p></div>
+    <div class="step"><div class="step-num">2</div><h4>Screen</h4><p>Complete the health eligibility questionnaire to confirm you're ready to donate.</p></div>
+    <div class="step"><div class="step-num">3</div><h4>Book</h4><p>Choose a nearby blood center and select a convenient appointment time slot.</p></div>
+    <div class="step"><div class="step-num">4</div><h4>Donate</h4><p>Visit the center, make your donation, and receive a confirmation notification.</p></div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>Be a Hero Today.</h2>
+  <p>One donation can save up to three lives. Join thousands of Kenyan donors making a difference every day.</p>
+  <a class="btn btn-white" onclick="openModal('register')">🩸 Register to Donate</a>
+</section>
+
+<footer>
+  <div class="f-brand">
+    <div class="drop" style="width:28px;height:28px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);"></div>
+    KNBTS Online Blood Donation System
+  </div>
+  <div class="f-links">
+    <a onclick="openModal('login')">Donor Portal</a>
+    <a onclick="openModal('login')">Recipient Portal</a>
+    <a onclick="openModal('login')">Admin Portal</a>
+  </div>
+  <div class="f-copy">© 2026 Kenya National Blood Transfusion Services (KNBTS) · Ministry of Health, Kenya</div>
+</footer>
+
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('login')">✕</button>
+    <h2>Welcome Back</h2>
+    <p class="modal-sub">Sign in to your KNBTS account</p>
+    
+    <div id="login-error" class="error-alert">Invalid email or password. Please try again.</div>
+
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="selectRole(this,'donor')">🫀 Donor</div>
+      <div class="role-tab" onclick="selectRole(this,'recipient')">🏥 Recipient</div>
+      <div class="role-tab" onclick="selectRole(this,'admin')">⚙️ Admin</div>
+    </div>
+    
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+        <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">👁️</button>
+      </div>
+      <button type="submit" class="btn btn-solid" style="width:100%;justify-content:center;margin-top:.5rem;">
+        Sign In →
+      </button>
+    </form>
+    <div class="modal-footer">Don't have an account? <a onclick="switchModal('login','register')">Register here</a></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('register')">✕</button>
+    <h2>Create Account</h2>
+    <p class="modal-sub">Join the KNBTS blood donation network</p>
+    
+    <div class="role-tabs" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="role-tab active" onclick="selectRole(this,'DONOR'); document.getElementById('regRole').value='DONOR';">🫀 Donor</div>
+      <div class="role-tab" onclick="selectRole(this,'RECIPIENT'); document.getElementById('regRole').value='RECIPIENT';">🏥 Recipient</div>
+    </div>
+
+    <form action="api/auth/register" method="POST">
+      <input type="hidden" name="role" id="regRole" value="DONOR">
+      <div class="form-row">
+        <div class="form-group"><label>First Name / Facility Name</label><input type="text" name="firstName" placeholder="Jane" required></div>
+        <div class="form-group"><label>Last Name</label><input type="text" name="lastName" placeholder="Doe (Optional)"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" name="email" placeholder="you@example.com" required></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" name="phone" placeholder="+254 700 000 000"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Blood Type</label>
+          <select name="bloodType">
+            <option value="">Select type</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" name="password" placeholder="••••••••" required>
+          <button type="button" class="toggle-password" onclick="togglePassword('regPassword')">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-solid" style="width:100%;justify-content:center;margin-top:.5rem;">
+        Create Account →
+      </button>
+    </form>
+    <div class="modal-footer">Already have an account? <a onclick="switchModal('register','login')">Sign in</a></div>
+  </div>
+</div>
+
+<script>
+  // UI Interactions
+  function openModal(type) { 
+    document.getElementById(type+'Modal').classList.add('open'); 
+    document.getElementById('login-error').style.display = 'none'; 
+  }
+  function closeModal(type) { document.getElementById(type+'Modal').classList.remove('open'); }
+  function switchModal(from,to) { closeModal(from); openModal(to); }
+  function selectRole(el,role) {
+    el.closest('.role-tabs').querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  document.querySelectorAll('.modal-overlay').forEach(m=>{
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+  });
+
+  // Password Visibility Toggle
+  function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    if (input.type === "password") {
+      input.type = "text";
+    } else {
+      input.type = "password";
+    }
+  }
+
+  // Intercept the Login Form
+  function handleLogin(event) {
+    event.preventDefault(); // Stop the form from causing a hard page reload
+
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const errorBox = document.getElementById('login-error');
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+
+    // Show loading state
+    submitBtn.innerHTML = "Signing in... ⏳";
+    submitBtn.style.opacity = "0.7";
+    errorBox.style.display = 'none';
+
+    // Create form data
+    const params = new URLSearchParams();
+    params.append('email', email);
+    params.append('password', password);
+
+    // Send it to the backend via Javascript Fetch
+    fetch('api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params,
+      redirect: 'follow'
+    })
+    .then(response => {
+      // 1. If the server tries to redirect us or we land on an error page...
+      if (response.redirected) {
+         // 2. Check WHERE it is redirecting us to
+         if (response.url.includes('index.html') || response.url.includes('error')) {
+             // It's sending us back to the homepage = Wrong Password!
+             throw new Error("Wrong password");
+         } else {
+             // It's sending us to a dashboard = Success! Let it through.
+             window.location.href = response.url;
+             return;
+         }
+      }
+      
+      if (!response.ok) throw new Error("Invalid credentials");
+      return response.text(); 
+    })
+    .then(text => {
+        // Fallback: If it didn't redirect but sent back an error message
+        if(text && (text.includes('Invalid') || text.includes('error'))) {
+             throw new Error("Invalid credentials");
+        }
+    })
+    .catch(err => {
+      // Trigger the red popup
+      errorBox.style.display = 'block';
+      errorBox.innerText = "Invalid email or password. Please try again.";
+      
+      // Reset the button
+      submitBtn.innerHTML = "Sign In →";
+      submitBtn.style.opacity = "1";
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard – KNBTS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{--red:#C0392B;--red-dark:#96281B;--red-glow:rgba(192,57,43,.12);--cream:#FAF6F1;--ink:#1A1209;--sand:#E8DDD0;--white:#FFFFFF;--green:#27AE60;--orange:#E67E22;--blue:#2980B9;--purple:#8E44AD;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:#F4F0EB;color:var(--ink);display:flex;min-height:100vh;}
+  .sidebar{width:260px;background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:2rem 1.5rem;position:fixed;top:0;left:0;bottom:0;z-index:50;}
+  .s-logo{display:flex;align-items:center;gap:.7rem;margin-bottom:2.5rem;}
+  .s-logo .drop{width:36px;height:36px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;}
+  .s-logo h1{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff;}
+  .s-role{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1.2rem;padding-left:.2rem;}
+  .s-nav{list-style:none;flex:1;}
+  .s-nav li{margin-bottom:.3rem;}
+  .s-nav a{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.6);font-size:.88rem;font-weight:500;transition:.2s;}
+  .s-nav a:hover,.s-nav a.active{background:rgba(255,255,255,.08);color:#fff;}
+  .s-nav a.active{background:var(--red);color:#fff;}
+  .s-nav .icon{font-size:1rem;width:20px;text-align:center;}
+  .s-user{display:flex;align-items:center;gap:.8rem;padding:.9rem;background:rgba(255,255,255,.06);border-radius:10px;margin-top:auto;}
+  .s-avatar{width:38px;height:38px;background:var(--red);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;}
+  .s-user-info h4{font-size:.85rem;font-weight:600;}
+  .s-user-info p{font-size:.72rem;opacity:.5;}
+  .s-badge{background:var(--red);color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;margin-left:auto;}
+  .main{margin-left:260px;flex:1;padding:2rem;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+  .topbar h2{font-family:'Playfair Display',serif;font-size:1.6rem;}
+  .topbar-right{display:flex;align-items:center;gap:.8rem;}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.1rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;border:none;}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-red:hover{background:var(--red-dark);}
+  .btn-outline{background:transparent;border:1.5px solid var(--sand);color:var(--ink);}
+  .btn-outline:hover{border-color:var(--red);color:var(--red);}
+  .btn-green{background:var(--green);color:#fff;}
+  .btn-orange{background:var(--orange);color:#fff;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:2rem;}
+  @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
+  .kpi{background:var(--white);border-radius:14px;padding:1.4rem;border:1px solid var(--sand);position:relative;overflow:hidden;}
+  .kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+  .kpi.red::after{background:var(--red);}
+  .kpi.green::after{background:var(--green);}
+  .kpi.blue::after{background:var(--blue);}
+  .kpi.orange::after{background:var(--orange);}
+  .kpi.purple::after{background:var(--purple);}
+  .kpi .k-icon{font-size:1.4rem;margin-bottom:.6rem;}
+  .kpi .k-val{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--ink);}
+  .kpi .k-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.45;margin-top:.3rem;}
+  .charts-row{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  @media(max-width:900px){.charts-row{grid-template-columns:1fr;}}
+  .panel{background:var(--white);border-radius:16px;padding:1.8rem;border:1px solid var(--sand);}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;}
+  .panel-header h3{font-family:'Playfair Display',serif;font-size:1.05rem;}
+  .panel-header a{font-size:.78rem;color:var(--red);text-decoration:none;font-weight:600;}
+  .data-table{width:100%;border-collapse:collapse;}
+  .data-table th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.4;text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--sand);}
+  .data-table td{padding:.8rem .8rem;font-size:.83rem;border-bottom:1px solid #F0EBE5;}
+  .data-table tr:last-child td{border-bottom:none;}
+  .data-table tr:hover td{background:#FAFAF7;}
+  .td-badge{font-size:.7rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;}
+  .b-sched{background:#EBF5FB;color:var(--blue);}
+  .b-comp{background:#EAFAF1;color:var(--green);}
+  .b-canc{background:#FDEDEC;color:var(--red);}
+  .b-pend{background:#FEF9E7;color:var(--orange);}
+  .b-urg{background:#FDEDEC;color:var(--red);animation:blink 1s infinite;}
+  @keyframes blink{50%{opacity:.5;}}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+  .inv-row{display:grid;grid-template-columns:1fr auto auto auto;gap:.8rem;align-items:center;padding:.9rem 1rem;background:#F8F5F1;border-radius:10px;margin-bottom:.6rem;}
+  .inv-type{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--red);}
+  .inv-bar-wrap{background:var(--sand);border-radius:999px;height:8px;min-width:120px;overflow:hidden;}
+  .inv-bar{height:100%;border-radius:999px;}
+  .inv-bar.low{background:var(--red);}
+  .inv-bar.med{background:var(--orange);}
+  .inv-bar.good{background:var(--green);}
+  .inv-count{font-weight:700;font-size:.9rem;min-width:60px;text-align:right;}
+  .inv-status{font-size:.7rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;min-width:55px;text-align:center;}
+  .form-group{margin-bottom:1rem;}
+  .form-group label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.35rem;opacity:.7;}
+  .form-group select,.form-group input{width:100%;padding:.65rem .9rem;border:1.5px solid var(--sand);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.88rem;background:var(--cream);outline:none;transition:.2s;}
+  .form-group select:focus,.form-group input:focus{border-color:var(--red);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="s-logo">
+    <div class="drop"><span style="transform:rotate(45deg);color:#fff;">🩸</span></div>
+    <h1>KNBTS</h1>
+  </div>
+  <div class="s-role">Admin Portal</div>
+  <ul class="s-nav">
+    <li><a href="#" class="active" onclick="showTab('dashboard')"><span class="icon">📊</span> Dashboard</a></li>
+    <li><a href="#" onclick="showTab('inventory')"><span class="icon">📦</span> Blood Inventory</a></li>
+    <li><a href="#" onclick="showTab('appointments')"><span class="icon">📅</span> Appointments</a></li>
+    <li><a href="#" onclick="showTab('requests')"><span class="icon">🆘</span> Blood Requests <span class="s-badge" id="nav-badge-reqs">--</span></a></li>
+    <li><a href="#" onclick="showTab('donors')"><span class="icon">🫀</span> Donor Records</a></li>
+    <li style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+        <a href="../api/auth/logout" style="color: #E74C3C; font-weight: 700;">
+            <span class="icon">🚪</span> Sign Out
+        </a>
+    </li>
+  </ul>
+  <div class="s-user">
+    <div class="s-avatar" id="admin-avatar">AD</div>
+    <div class="s-user-info"><h4 id="admin-name">System Admin</h4><p id="admin-role">Administrator</p></div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <div id="tab-dashboard">
+    <div class="topbar">
+      <div><div style="font-size:.78rem;opacity:.5;margin-bottom:.2rem;">KNBTS Admin Portal</div><h2>Operations Dashboard</h2></div>
+      <div class="topbar-right">
+        <button class="btn btn-red" onclick="showTab('inventory')">+ Add Inventory</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi red"><div class="k-icon">📅</div><div class="k-val" id="kpi-appts">0</div><div class="k-label">Appts Today</div></div>
+      <div class="kpi green"><div class="k-icon">🩸</div><div class="k-val" id="kpi-units">0</div><div class="k-label">Total Units</div></div>
+      <div class="kpi orange"><div class="k-icon">🆘</div><div class="k-val" id="kpi-requests">0</div><div class="k-label">Pending Requests</div></div>
+      <div class="kpi blue"><div class="k-icon">🫀</div><div class="k-val" id="kpi-donors">0</div><div class="k-label">Active Donors</div></div>
+      <div class="kpi purple"><div class="k-icon">🏥</div><div class="k-val" id="kpi-centers">6</div><div class="k-label">Centers Active</div></div>
+    </div>
+
+    <div class="charts-row">
+      <div class="panel">
+        <div class="panel-header"><h3>Donation Trends</h3></div>
+        <canvas id="donationChart" height="100"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Blood Type Distribution</h3></div>
+        <canvas id="typeChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3>Today's Appointments</h3><a href="#" onclick="showTab('appointments')">View All →</a></div>
+        <table class="data-table">
+          <thead><tr><th>Donor</th><th>Date</th><th>Center</th><th>Status</th></tr></thead>
+          <tbody id="dash-appts-body"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Pending Blood Requests</h3><a href="#" onclick="showTab('requests')">View All →</a></div>
+        <table class="data-table">
+          <thead><tr><th>Hospital</th><th>Type</th><th>Units</th><th>Urgency</th></tr></thead>
+          <tbody id="dash-reqs-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-inventory" style="display:none;">
+    <div class="topbar"><h2>Blood Inventory Management</h2></div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3 id="inv-panel-title">Current Blood Stock</h3></div>
+        <div id="inv-rows-container"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Add New Stock</h3></div>
+        
+        <!-- FIXED: Added Center Dropdown, formatted cleanly as 3 columns -->
+        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="form-group"><label>Center Location</label>
+            <select id="stock-center-select">
+                <option value="1">Nairobi Center (HQ)</option>
+                <option value="2">Mombasa Center</option>
+                <option value="3">Kisumu Center</option>
+                <option value="4">Nakuru Center</option>
+                <option value="5">Eldoret Center</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Blood Type</label>
+            <select id="stock-type-select">
+                <option>Select...</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Units to Add</label><input type="number" id="stock-units" min="1"></div>
+        </div>
+        
+        <div style="display:flex;gap:.8rem;margin-top:.5rem;">
+          <button class="btn btn-green" onclick="submitInventory()">Add Units</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-appointments" style="display:none;">
+    <div class="topbar"><h2>Appointment Management</h2></div>
+    <div class="panel">
+      <table class="data-table">
+        <thead><tr><th>Donor Name</th><th>Date & Time</th><th>Center</th><th>Blood Type</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="appts-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-requests" style="display:none;">
+    <div class="topbar"><h2>Blood Request Management</h2></div>
+    <div class="panel">
+      <table class="data-table">
+        <thead><tr><th>Hospital</th><th>Blood Type</th><th>Units Needed</th><th>Request Date</th><th>Urgency</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="reqs-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-donors" style="display:none;">
+    <div class="topbar"><h2>Donor Records</h2></div>
+    <div class="panel">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Blood Type</th><th>Phone</th><th>Last Donation</th><th>Total</th><th>Eligibility</th></tr></thead>
+        <tbody id="donors-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function showTab(name){
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById('tab-'+name).style.display='block';
+  document.querySelectorAll('.s-nav a').forEach(a=>a.classList.remove('active'));
+  document.querySelectorAll('.s-nav a').forEach(a => { if(a.getAttribute('onclick') && a.getAttribute('onclick').includes(name)){ a.classList.add('active'); }});
+
+  if(name === 'requests') loadBloodRequests();
+  if(name === 'inventory') loadInventory(); 
+  if(name === 'donors') loadDonors(); 
+  if(name === 'appointments') loadAppointments();
+  if(name === 'dashboard') loadDashboardStats();
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    loadDashboardStats(); 
+    loadBloodRequests(); 
+    loadAppointments();
+    loadInventory();
+});
+
+function loadDashboardStats() {
+    fetch('../api/admin/dashboard-stats')
+        .then(res => res.json())
+        .then(data => {
+            if(data.error) throw new Error(data.error);
+            
+            if(document.getElementById('kpi-donors')) document.getElementById('kpi-donors').innerText = data.donors || 0;
+            if(document.getElementById('kpi-units')) document.getElementById('kpi-units').innerText = data.units || 0;
+            if(document.getElementById('kpi-requests')) document.getElementById('kpi-requests').innerText = data.requests || 0;
+
+            const typeCtx = document.getElementById('typeChart');
+            if(typeCtx && !typeCtx.chartInstance) {
+                typeCtx.chartInstance = new Chart(typeCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: { labels: ['A', 'O', 'B', 'AB'], datasets: [{ data: data.types || [0,0,0,0], backgroundColor: ['#C0392B', '#E67E22', '#2980B9', '#8E44AD'], borderWidth: 0 }] },
+                    options: { responsive: true, cutout: '70%' }
+                });
+            } else if (typeCtx && typeCtx.chartInstance) {
+                typeCtx.chartInstance.data.datasets[0].data = data.types || [0,0,0,0];
+                typeCtx.chartInstance.update();
+            }
+
+            const trendCtx = document.getElementById('donationChart');
+            if(trendCtx && !trendCtx.chartInstance) {
+                trendCtx.chartInstance = new Chart(trendCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: { labels: ['Month 1', 'Month 2', 'Month 3', 'This Month'], datasets: [{ label: 'Units Collected', data: data.trends || [0,0,0,0], backgroundColor: 'rgba(192, 57, 43, 0.8)', borderRadius: 4 }] },
+                    options: { responsive: true }
+                });
+            } else if (trendCtx && trendCtx.chartInstance) {
+                trendCtx.chartInstance.data.datasets[0].data = data.trends || [0,0,0,0];
+                trendCtx.chartInstance.update();
+            }
+        }).catch(err => console.error(err));
+}
+
+function loadAppointments() {
+    const tbody = document.getElementById('appts-table-body');
+    const dashBody = document.getElementById('dash-appts-body');
+    
+    fetch('../api/admin/appointments')
+    .then(res => res.json())
+    .then(data => {
+        if(tbody) tbody.innerHTML = '';
+        if(dashBody) dashBody.innerHTML = '';
+
+        if(data.error || data.length === 0) {
+            if(tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No appointments found.</td></tr>';
+            if(dashBody) dashBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No appointments today.</td></tr>';
+            document.getElementById('kpi-appts').innerText = '0';
+            return;
+        }
+
+        document.getElementById('kpi-appts').innerText = data.length;
+
+        data.forEach((appt, index) => {
+            let badge = appt.status === 'COMPLETED' ? 'b-comp' : appt.status === 'CANCELLED' ? 'b-rej' : 'b-pend';
+            const timeStr = appt.time ? ` ${appt.time}` : '';
+            // Confirm button only shown for SCHEDULED / PENDING appointments
+            const canConfirm = (appt.status === 'SCHEDULED' || appt.status === 'PENDING');
+            const confirmBtn = canConfirm
+                ? `<button onclick="confirmDonation(${appt.appointmentId})"
+                     style="padding:.25rem .75rem;border-radius:6px;font-size:.75rem;font-weight:700;
+                            cursor:pointer;border:none;background:#16a34a;color:#fff;transition:.2s;"
+                     onmouseover="this.style.background='#15803d'"
+                     onmouseout="this.style.background='#16a34a'">✔ Confirm</button>`
+                : `<span style="font-size:.75rem;opacity:.4;">—</span>`;
+
+            if(tbody) tbody.innerHTML += `<tr>
+                <td><strong>${appt.donorName}</strong></td>
+                <td>${appt.date}${timeStr}</td>
+                <td>${appt.center}</td>
+                <td>${appt.bloodType}</td>
+                <td><span class="td-badge ${badge}">${appt.status}</span></td>
+                <td>${confirmBtn}</td>
+            </tr>`;
+            if(dashBody && index < 4) dashBody.innerHTML += `<tr>
+                <td><strong>${appt.donorName}</strong></td>
+                <td>${appt.date}</td>
+                <td>${appt.center}</td>
+                <td><span class="td-badge ${badge}">${appt.status}</span></td>
+            </tr>`;
+        });
+    }).catch(err => console.error(err));
+}
+
+function confirmDonation(appointmentId) {
+    if (!confirm('Confirm this donation as COMPLETED?\n\nThis will:\n• Mark the appointment as Completed\n• Add 1 unit of blood to the center\'s inventory\n• Update the donor\'s donation record')) return;
+
+    const params = new URLSearchParams({ appointmentId });
+    fetch('../api/admin/appointments/confirm', { method: 'POST', body: params })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                alert('✅ Donation confirmed! Inventory updated.');
+                loadAppointments();
+                loadStats(); // refresh KPI cards so blood unit count reflects the new addition
+            } else {
+                alert('❌ ' + (res.message || 'Could not confirm donation.'));
+            }
+        })
+        .catch(() => alert('Could not connect to server. Please try again.'));
+}
+
+function loadBloodRequests() {
+    const tbody = document.getElementById('reqs-table-body');
+    const dashBody = document.getElementById('dash-reqs-body');
+    
+    fetch('../api/admin/requests')
+    .then(res => res.json())
+    .then(data => {
+        if(tbody) tbody.innerHTML = '';
+        if(dashBody) dashBody.innerHTML = '';
+        
+        let pendingCount = 0;
+
+        if (data.error || data.length === 0) {
+            if(tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No blood requests found.</td></tr>';
+            if(dashBody) dashBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No pending requests.</td></tr>';
+            document.getElementById('nav-badge-reqs').innerText = '--';
+            return;
+        }
+
+        data.forEach((req, index) => {
+            if(req.status === 'PENDING') pendingCount++;
+
+            let badgeClass = req.status === 'APPROVED' || req.status === 'FULFILLED' ? 'b-comp' : (req.status === 'REJECTED' || req.status === 'DENIED' ? 'b-canc' : 'b-pend');
+            let urgencyClass = req.urgency === 'EMERGENCY' ? 'b-urg' : 'b-sched';
+
+            let actionBtns = req.status === 'PENDING' ? `<button class="btn btn-green" style="padding: 0.3rem 0.6rem; font-size: 0.7rem;" onclick="updateRequestStatus(${req.id}, 'APPROVED')">Approve</button> <button class="btn btn-red" style="padding: 0.3rem 0.6rem; font-size: 0.7rem;" onclick="updateRequestStatus(${req.id}, 'REJECTED')">Reject</button>` : `<span style="opacity:0.5;font-size:0.75rem;font-weight:bold;">Processed</span>`;
+
+            if(tbody) tbody.innerHTML += `<tr><td><strong>${req.hospitalName}</strong></td><td><strong>${req.bloodType}</strong></td><td>${req.units}</td><td>${req.date}</td><td><span class="td-badge ${urgencyClass}">${req.urgency}</span></td><td><span class="td-badge ${badgeClass}">${req.status}</span></td><td>${actionBtns}</td></tr>`;
+            if(dashBody && index < 4) dashBody.innerHTML += `<tr><td><strong>${req.hospitalName}</strong></td><td>${req.bloodType}</td><td>${req.units}</td><td><span class="td-badge ${urgencyClass}">${req.urgency}</span></td></tr>`;
+        });
+
+        document.getElementById('nav-badge-reqs').innerText = pendingCount > 0 ? pendingCount : '--';
+    }).catch(err => console.error(err));
+}
+
+function updateRequestStatus(requestId, newStatus) {
+    if(!confirm(`Mark request #${requestId} as ${newStatus}?`)) return;
+    
+    fetch('../api/admin/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `requestId=${requestId}&status=${newStatus}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.error) throw new Error(data.error);
+        loadBloodRequests(); 
+        loadDashboardStats();
+    }).catch(err => alert("Failed to update status."));
+}
+
+function loadInventory() {
+    const container = document.getElementById('inv-rows-container');
+    if(!container) return;
+    fetch('../api/admin/inventory')
+    .then(res => res.json())
+    .then(data => {
+        container.innerHTML = '';
+        if(data.error || data.length === 0) return container.innerHTML = '<p style="padding:1rem;opacity:0.6;">No inventory data available.</p>';
+        
+        data.forEach(inv => {
+            let barClass = inv.units < 15 ? 'low' : (inv.units < 40 ? 'med' : 'good');
+            let statusLabel = barClass === 'good' ? 'Optimal' : (barClass === 'low' ? 'Critical' : 'Moderate');
+            let badgeClass = barClass === 'good' ? 'b-comp' : (barClass === 'low' ? 'b-canc' : 'b-pend');
+
+            container.innerHTML += `<div class="inv-row"><div class="inv-type">${inv.bloodType}</div><div class="inv-bar-wrap"><div class="inv-bar ${barClass}" style="width:${Math.min(inv.units * 1.5, 100)}%"></div></div><div class="inv-count">${inv.units} Units</div><div class="inv-status ${badgeClass}">${statusLabel}</div></div>`;
+        });
+    }).catch(err => console.error(err));
+}
+
+function submitInventory() {
+    // FIXED: Now grabs the centerId from the new dropdown
+    const centerSelect = document.getElementById('stock-center-select');
+    const typeSelect = document.getElementById('stock-type-select');
+    const unitsInput = document.getElementById('stock-units');
+    
+    if (typeSelect.value === 'Select...' || !unitsInput.value || unitsInput.value <= 0) {
+        alert('Please select a blood type and enter a valid number of units.');
+        return;
+    }
+
+    // Sends centerId to the Java backend
+    fetch('../api/admin/inventory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `centerId=${encodeURIComponent(centerSelect.value)}&bloodType=${encodeURIComponent(typeSelect.value)}&units=${encodeURIComponent(unitsInput.value)}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('Inventory Updated Successfully!');
+            unitsInput.value = '';
+            typeSelect.value = 'Select...';
+            loadInventory();
+            loadDashboardStats(); 
+        } else {
+            alert('Error: ' + data.message);
+        }
+    }).catch(err => alert('Failed to connect to server.'));
+}
+
+function loadDonors() {
+    const tbody = document.getElementById('donors-table-body');
+    if(!tbody) return;
+    fetch('../api/admin/donors')
+    .then(res => res.json())
+    .then(data => {
+        tbody.innerHTML = '';
+        if(data.error || data.length === 0) return tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;opacity:0.6;">No donors found.</td></tr>';
+        
+        data.forEach(donor => {
+            tbody.innerHTML += `<tr><td><strong>${donor.name}</strong><br><span style="font-size:0.7rem;opacity:0.6;">${donor.phone}</span></td><td><strong>${donor.bloodType}</strong></td><td>${donor.phone}</td><td>${donor.lastDonation}</td><td>${donor.total}</td><td><span class="td-badge b-comp">${donor.eligibility}</span></td></tr>`;
+        });
+    }).catch(err => console.error("Donors load error"));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Dashboard – KNBTS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#C0392B;--red-dark:#96281B;--red-glow:rgba(192,57,43,.12);--cream:#FAF6F1;--ink:#1A1209;--sand:#E8DDD0;--white:#FFFFFF;--green:#27AE60;--orange:#E67E22;--blue:#2980B9;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:#F4F0EB;color:var(--ink);display:flex;min-height:100vh;}
+
+  /* SIDEBAR */
+  .sidebar{width:260px;background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:2rem 1.5rem;position:fixed;top:0;left:0;bottom:0;z-index:50;}
+  .s-logo{display:flex;align-items:center;gap:.7rem;margin-bottom:2.5rem;}
+  .s-logo .drop{width:36px;height:36px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;}
+  .s-logo h1{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff;}
+  .s-role{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1.2rem;padding-left:.2rem;}
+  .s-nav{list-style:none;flex:1;}
+  .s-nav li{margin-bottom:.3rem;}
+  .s-nav a{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.6);font-size:.88rem;font-weight:500;transition:.2s;}
+  .s-nav a:hover,.s-nav a.active{background:rgba(255,255,255,.08);color:#fff;}
+  .s-nav a.active{background:var(--red);color:#fff;}
+  .s-nav .icon{font-size:1rem;width:20px;text-align:center;}
+  .s-user{display:flex;align-items:center;gap:.8rem;padding:.9rem;background:rgba(255,255,255,.06);border-radius:10px;margin-top:auto;}
+  .s-avatar{width:38px;height:38px;background:var(--red);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;}
+  .s-user-info h4{font-size:.85rem;font-weight:600;}
+  .s-user-info p{font-size:.72rem;opacity:.5;}
+  .s-badge{background:var(--red);color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;margin-left:auto;}
+
+  /* MAIN */
+  .main{margin-left:260px;flex:1;padding:2rem;}
+
+  /* TOP BAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+  .topbar h2{font-family:'Playfair Display',serif;font-size:1.6rem;}
+  .topbar-right{display:flex;align-items:center;gap:1rem;}
+  .notif-btn{width:40px;height:40px;background:var(--white);border:1px solid var(--sand);border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative;font-size:1rem;}
+  .notif-dot{position:absolute;top:6px;right:7px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--white);}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;border:none;}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-red:hover{background:var(--red-dark);}
+  .btn-outline{background:transparent;border:1.5px solid var(--sand);color:var(--ink);}
+  .btn-outline:hover{border-color:var(--red);color:var(--red);}
+
+  /* STATUS BANNER */
+  .status-banner{background:linear-gradient(135deg,var(--red),#8B1A1A);color:#fff;border-radius:16px;padding:1.8rem 2rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem; transition: 0.3s;}
+  .status-banner.eligible{background:linear-gradient(135deg,#1a5c2a,var(--green));}
+  .status-left h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.3rem;}
+  .status-left p{font-size:.88rem;opacity:.85;}
+  .status-badge{background:rgba(255,255,255,.2);padding:.5rem 1.2rem;border-radius:999px;font-size:.82rem;font-weight:600;backdrop-filter:blur(4px);}
+
+  /* CARDS GRID */
+  .cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem;}
+  @media(max-width:900px){.cards-grid{grid-template-columns:repeat(2,1fr);}}
+  .metric-card{background:var(--white);border-radius:14px;padding:1.5rem;border:1px solid var(--sand);}
+  .metric-card .m-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.5;margin-bottom:.6rem;}
+  .metric-card .m-value{font-family:'Playfair Display',serif;font-size:2rem;color:var(--ink);}
+  .metric-card .m-value span{font-size:.9rem;font-family:'DM Sans',sans-serif;opacity:.5;}
+  .metric-card .m-sub{font-size:.78rem;opacity:.55;margin-top:.3rem;}
+  .metric-card .m-icon{font-size:1.5rem;margin-bottom:.5rem;}
+
+  /* TWO COL */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+  .panel{background:var(--white);border-radius:16px;padding:1.8rem;border:1px solid var(--sand);}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;}
+  .panel-header h3{font-family:'Playfair Display',serif;font-size:1.1rem;}
+  .panel-header a{font-size:.8rem;color:var(--red);text-decoration:none;font-weight:600;}
+
+  /* APPOINTMENT LIST */
+  .appt-list{display:flex;flex-direction:column;gap:.8rem;}
+  .appt-item{display:flex;align-items:center;gap:1rem;padding:.9rem 1rem;background:#F8F5F1;border-radius:10px;}
+  .appt-date{min-width:50px;text-align:center;background:var(--red);color:#fff;border-radius:8px;padding:.4rem .2rem;}
+  .appt-date .day{font-family:'Playfair Display',serif;font-size:1.3rem;line-height:1;}
+  .appt-date .mon{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;}
+  .appt-info{flex:1;}
+  .appt-info h4{font-size:.9rem;font-weight:600;}
+  .appt-info p{font-size:.78rem;opacity:.55;margin-top:.15rem;}
+  .appt-status{font-size:.72rem;font-weight:700;padding:.25rem .7rem;border-radius:999px;}
+  .status-scheduled{background:#EBF5FB;color:var(--blue);}
+  .status-completed{background:#EAFAF1;color:var(--green);}
+  .status-cancelled{background:#FDEDEC;color:var(--red);}
+
+  /* DONATION HISTORY */
+  .history-table{width:100%;border-collapse:collapse;}
+  .history-table th{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.45;text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--sand);}
+  .history-table td{padding:.8rem .8rem;font-size:.85rem;border-bottom:1px solid #F0EBE5;}
+  .history-table tr:last-child td{border-bottom:none;}
+  .td-badge{font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;}
+
+  /* PROGRESS BAR */
+  .progress-wrap{margin-top:.5rem;}
+  .progress-label{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.4rem;}
+  .progress-label span:last-child{font-weight:600;color:var(--red);}
+  .progress-bar{height:8px;background:var(--sand);border-radius:999px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--red-dark),var(--red));border-radius:999px;transition:width .8s ease;}
+
+  /* BOOKING FORM */
+  .booking-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .form-group{margin-bottom:.2rem;}
+  .form-group label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.35rem;opacity:.7;}
+  .form-group select,.form-group input{width:100%;padding:.7rem .9rem;border:1.5px solid var(--sand);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.88rem;background:var(--cream);outline:none;transition:.2s;}
+  .form-group select:focus,.form-group input:focus{border-color:var(--red);}
+  .full-col{grid-column:1/-1;}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="s-logo">
+    <div class="drop"><span style="transform:rotate(45deg);color:#fff;font-size:1rem;">🩸</span></div>
+    <h1>KNBTS</h1>
+  </div>
+  <div class="s-role">Donor Portal</div>
+  <ul class="s-nav">
+    <li><a href="#" class="active" onclick="showTab('dashboard')"><span class="icon">🏠</span> Dashboard</a></li>
+    <li><a href="#" onclick="showTab('book')"><span class="icon">📅</span> Book Appointment</a></li>
+    <li><a href="#" onclick="showTab('history')"><span class="icon">📋</span> Donation History</a></li>
+    <li><a href="#" onclick="showTab('eligibility')"><span class="icon">✅</span> Eligibility Check</a></li>
+    <li><a href="#" onclick="showTab('profile')"><span class="icon">👤</span> My Profile</a></li>
+    <li><a href="#" onclick="showTab('notifications')"><span class="icon">🔔</span> Notifications <span class="s-badge" id="s-badge-notif">0</span></a></li>
+    <li style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+        <a href="../api/auth/logout" style="color: #E74C3C; font-weight: 700;">
+            <span class="icon">🚪</span> Sign Out
+        </a>
+    </li>
+  </ul>
+  <div class="s-user">
+    <div class="s-avatar" id="s-avatar-init">--</div>
+    <div class="s-user-info"><h4 id="s-user-name">--</h4><p id="s-user-type">--</p></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div id="tab-dashboard">
+    <div class="topbar">
+      <div><div style="font-size:.8rem;opacity:.5;margin-bottom:.2rem;">Welcome,</div><h2 id="dash-greeting-name">-- 👋</h2></div>
+      <div class="topbar-right">
+        <a class="btn btn-red" href="#" onclick="showTab('book')">+ Book Appointment</a>
+      </div>
+    </div>
+    <div class="status-banner" id="dash-elig-banner">
+      <div class="status-left">
+        <h3 id="dash-elig-title">Checking Status...</h3>
+        <p id="dash-elig-desc">Loading your profile.</p>
+      </div>
+    </div>
+    <div class="cards-grid">
+      <div class="metric-card"><div class="m-icon">🩸</div><div class="m-label">Total Donations</div><div class="m-value" id="card-donations">-- <span>times</span></div></div>
+      <div class="metric-card"><div class="m-icon">📅</div><div class="m-label">Next Appointment</div><div class="m-value" id="card-next">--</div></div>
+      <div class="metric-card"><div class="m-icon">💧</div><div class="m-label">Lives Impacted</div><div class="m-value" id="card-lives">-- <span>lives</span></div></div>
+      <div class="metric-card"><div class="m-icon">⏳</div><div class="m-label">Days Since Last</div><div class="m-value" id="card-days">-- <span>days</span></div></div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3>Upcoming Appointments</h3><a href="#" onclick="showTab('book')">Book New →</a></div>
+        <div class="appt-list" id="upcoming-appts-container"></div>
+      </div>
+     
+    </div>
+  </div>
+
+  <div id="tab-book" style="display:none;">
+    <div class="topbar"><h2>Book an Appointment</h2></div>
+    <div class="panel">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1.5rem;">Schedule Your Donation</h3>
+      <div class="booking-form">
+        <div class="form-group"><label>Blood Center</label>
+          <select id="book-center-select">
+            <option value="">Loading centers...</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Preferred Date</label><input type="date" id="book-date"></div>
+        <div class="form-group"><label>Time Slot</label>
+          <select id="book-time-select">
+            <option value="">Select Time...</option>
+            <option value="08:00 AM">08:00 AM</option>
+            <option value="10:00 AM">10:00 AM</option>
+            <option value="12:00 PM">12:00 PM</option>
+            <option value="02:00 PM">02:00 PM</option>
+            <option value="04:00 PM">04:00 PM</option>
+          </select>
+        </div>
+        <div class="form-group full-col"><label>Notes</label><input type="text" id="book-notes"></div>
+      </div>
+      <div id="book-eligibility-warning" style="display:none;background:#FDEDEC;border-left:4px solid #C0392B;border-radius:8px;padding:.9rem 1.2rem;margin-top:1rem;font-size:.88rem;color:#C0392B;line-height:1.6;"></div>
+      <button id="confirm-book-btn" class="btn btn-red" style="margin-top:1.5rem;" onclick="confirmBooking()">Confirm Appointment</button>
+    </div>
+  </div>
+
+  <div id="tab-history" style="display:none;">
+    <div class="topbar"><h2>Donation History</h2></div>
+    <div class="panel">
+      <div id="history-loading" style="text-align:center;padding:2rem;opacity:0.5;font-size:.85rem;">Loading donation history…</div>
+      <table class="history-table" id="history-table" style="display:none;">
+        <thead><tr><th>Date</th><th>Time</th><th>Center</th><th>Location</th><th>Status</th></tr></thead>
+        <tbody id="full-history-body"></tbody>
+      </table>
+      <div id="history-empty" style="display:none;text-align:center;padding:2rem;opacity:0.5;font-size:.85rem;">No completed donations found.</div>
+    </div>
+  </div>
+
+  <div id="tab-eligibility" style="display:none;">
+    <div class="topbar"><h2>Health Eligibility Questionnaire</h2></div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3>Current Status</h3></div>
+        <div id="elig-questions-list">
+           <p style="opacity:0.6; font-size:0.9rem;">Submit the questionnaire to update your status.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Start New Questionnaire</h3></div>
+        <div class="booking-form">
+          <div class="form-group full-col"><label>Illness in the last 14 days?</label><select id="q1"><option value="">Select...</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          <div class="form-group full-col"><label>Traveled internationally in the last 3 months?</label><select id="q2"><option value="">Select...</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          <div class="form-group full-col"><label>Currently on medication?</label><select id="q3"><option value="">Select...</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          <div class="form-group full-col"><label>Donated blood in the last 56 days?</label><select id="q4"><option value="">Select...</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        </div>
+        <button class="btn btn-red" style="margin-top:1.5rem;" onclick="submitQuestionnaire()">Submit Questionnaire</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-profile" style="display:none;">
+    <div class="topbar"><h2>My Profile</h2></div>
+    <div class="panel">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1.5rem;">Personal Information</h3>
+      <div class="booking-form">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="prof-name" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" id="prof-phone" placeholder="e.g., +254 712...">
+        </div>
+        <div class="form-group">
+          <label>Blood Type</label>
+          <select id="prof-blood">
+            <option value="Unknown">Unknown</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="AB">AB</option>
+            <option value="O">O</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>RH Factor</label>
+          <select id="prof-rh">
+            <option value="">Unknown</option>
+            <option value="POSITIVE">Positive (+)</option>
+            <option value="NEGATIVE">Negative (-)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-red" style="margin-top:1.5rem;" onclick="updateProfile()">Save Changes</button>
+    </div>
+  </div>
+
+  <div id="tab-notifications" style="display:none;">
+    <div class="topbar"><h2>Notifications</h2></div>
+    <div class="panel"><p style="opacity: 0.6;">You have no new notifications.</p></div>
+  </div>
+</main>
+
+<script>
+    function showTab(name) {
+        document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+        document.getElementById('tab-' + name).style.display = 'block';
+        document.querySelectorAll('.s-nav a').forEach(a => a.classList.remove('active'));
+        document.querySelectorAll('.s-nav a').forEach(a => {
+            if (a.getAttribute('onclick')?.includes(name)) a.classList.add('active');
+        });
+        if (name === 'history') {
+            loadDonationHistory();
+        }
+        if (name === 'book') {
+            const bookBtn  = document.getElementById('confirm-book-btn');
+            const bookWarn = document.getElementById('book-eligibility-warning');
+            const daysSince = latestStats.daysSince;
+            const eligible  = latestStats.isEligible;
+            if (!eligible || (daysSince !== 999 && daysSince < 56)) {
+                const daysLeft = (daysSince !== 999 && daysSince < 56) ? (56 - daysSince) : 0;
+                if (bookBtn) { bookBtn.disabled = true; bookBtn.style.opacity = '0.5'; bookBtn.style.cursor = 'not-allowed'; }
+                if (bookWarn) {
+                    bookWarn.style.display = 'block';
+                    bookWarn.innerHTML = (daysSince !== 999 && daysSince < 56)
+                        ? '⏳ You donated <strong>' + daysSince + ' days ago</strong>. Wait <strong>' + daysLeft + ' more day(s)</strong> (minimum 56 days / 8 weeks).'
+                        : '⚠️ Complete the <strong>Eligibility Check</strong> before booking.';
+                }
+            } else {
+                if (bookBtn) { bookBtn.disabled = false; bookBtn.style.opacity = '1'; bookBtn.style.cursor = 'pointer'; }
+                if (bookWarn) bookWarn.style.display = 'none';
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Essential Session Guard
+        fetch('../api/auth/session') 
+            .then(res => {
+                if (!res.ok) {
+                    window.location.replace('../index.html');
+                    throw new Error("Unauthorized");
+                }
+                return res.json();
+            })
+            .then(userData => {
+                // UI Personalization
+                const name = userData.firstName || "Donor";
+                document.getElementById('dash-greeting-name').innerText = name + " 👋";
+                document.getElementById('s-user-name').innerText = name;
+                document.getElementById('s-user-type').innerText = userData.role || "DONOR";
+                document.getElementById('s-avatar-init').innerText = name.charAt(0).toUpperCase();
+
+                // Load Data
+                loadCenters(); 
+                loadProfile();
+                return fetch('../api/donor/stats');
+            })
+            .then(res => res.json())
+            .then(stats => {
+                updateUI(stats);
+                loadAppointments();
+            })
+            .catch(err => console.log("Init failed:", err));
+    });
+
+    function loadCenters() {
+        fetch('../api/donor/centers')
+            .then(res => res.json())
+            .then(data => {
+                const select = document.getElementById('book-center-select');
+                select.innerHTML = '<option value="">Select Center...</option>';
+                data.forEach(center => {
+                    select.innerHTML += `<option value="${center.id}">${center.name}</option>`;
+                });
+            })
+            .catch(err => console.error("Error loading centers:", err));
+    }
+
+    let latestStats = { isEligible: false, daysSince: 999, totalDonations: 0 };
+
+    function updateUI(stats) {
+        latestStats = stats;
+        document.getElementById('card-donations').innerHTML = (stats.totalDonations || 0) + " <span>times</span>";
+        document.getElementById('card-lives').innerHTML = (stats.livesSaved || 0) + " <span>lives</span>";
+        document.getElementById('card-days').innerHTML = (stats.daysSince === 999 ? "N/A" : stats.daysSince) + " <span>days</span>";
+        
+        const banner = document.getElementById('dash-elig-banner');
+        if (stats.isEligible) {
+            banner.classList.add('eligible');
+            document.getElementById('dash-elig-title').innerText = "Status: Eligible";
+            document.getElementById('dash-elig-desc').innerText = "Ready to save lives today!";
+        } else {
+            banner.classList.remove('eligible');
+            document.getElementById('dash-elig-title').innerText = "Status: Wait Period";
+            document.getElementById('dash-elig-desc').innerText = "Please check back after your recovery period.";
+        }
+    }
+
+    // --- SAFELY UPDATED FUNCTION: Now links the list data to the top KPI card ---
+    function loadAppointments() {
+        fetch('../api/donor/appointments')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('upcoming-appts-container');
+            const nextCard  = document.getElementById('card-next');
+
+            if (!data || data.length === 0 || data.error) {
+                container.innerHTML = "<p style='opacity:0.5; font-size:0.8rem;'>No upcoming visits.</p>";
+                if (nextCard) nextCard.innerHTML = "--";
+                return;
+            }
+
+            container.innerHTML = "";
+
+            // Push first upcoming scheduled date to KPI card
+            const firstScheduled = data.find(a => a.status === 'SCHEDULED' || a.status === 'PENDING');
+            if (nextCard && firstScheduled) {
+                const fd = new Date(firstScheduled.date);
+                nextCard.innerHTML = fd.getDate() + " <span>" + fd.toLocaleString('default', { month: 'short' }) + "</span>";
+            } else if (nextCard) {
+                nextCard.innerHTML = "--";
+            }
+
+            data.forEach(appt => {
+                const d          = new Date(appt.date);
+                const isCancellable = (appt.status === 'SCHEDULED' || appt.status === 'PENDING');
+                const statusClass   = appt.status === 'COMPLETED'  ? 'status-completed'  :
+                                      appt.status === 'CANCELLED'  ? 'status-cancelled'  : 'status-scheduled';
+
+                // Cancel button only shown for SCHEDULED/PENDING appointments
+                const cancelBtn = isCancellable
+                    ? `<button onclick="cancelAppointment(${appt.appointmentId})"
+                         style="margin-left:.6rem;padding:.2rem .7rem;border-radius:6px;font-size:.7rem;
+                                font-weight:700;cursor:pointer;border:1.5px solid var(--red);
+                                background:transparent;color:var(--red);transition:.2s;"
+                         onmouseover="this.style.background='var(--red)';this.style.color='#fff';"
+                         onmouseout="this.style.background='transparent';this.style.color='var(--red)';">
+                         Cancel
+                       </button>`
+                    : '';
+
+                container.innerHTML += `
+                    <div class="appt-item">
+                        <div class="appt-date">
+                            <div class="day">${d.getDate()}</div>
+                            <div class="mon">${d.toLocaleString('default',{month:'short'}).toUpperCase()}</div>
+                        </div>
+                        <div class="appt-info">
+                            <h4>${appt.center}</h4>
+                            <p>${appt.time}</p>
+                        </div>
+                        <div style="display:flex;align-items:center;">
+                            <span class="appt-status ${statusClass}">${appt.status}</span>
+                            ${cancelBtn}
+                        </div>
+                    </div>`;
+            });
+        }).catch(err => console.error(err));
+    }
+
+    function cancelAppointment(appointmentId) {
+        if (!confirm('Are you sure you want to cancel this appointment?')) return;
+        const params = new URLSearchParams({ action: 'cancel', appointmentId });
+        fetch('../api/donor/appointments', { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(res => {
+                if (res.status === 'success') {
+                    alert('✅ Appointment cancelled successfully.');
+                    loadAppointments();
+                } else {
+                    alert('❌ ' + res.message);
+                }
+            })
+            .catch(() => alert('Could not connect to server. Please try again.'));
+    }
+
+    function confirmBooking() {
+        const daysSince = latestStats.daysSince;
+        if (daysSince !== 999 && daysSince < 56) {
+            alert('⏳ You must wait ' + (56 - daysSince) + ' more day(s) before donating again.');
+            return;
+        }
+        if (!latestStats.isEligible) {
+            alert('⚠️ Please complete the Eligibility Check before booking.');
+            return;
+        }
+        const centerId = document.getElementById('book-center-select').value;
+        const date     = document.getElementById('book-date').value;
+        const time     = document.getElementById('book-time-select').value;
+        if (!centerId || !date || !time || time === 'Select Time...') {
+            alert('Please select a center, date, and time slot.');
+            return;
+        }
+        const params = new URLSearchParams({ centerId, date, time });
+        fetch('../api/donor/appointments', { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(res => {
+                if (res.status === 'success') { alert('✅ Appointment booked!'); location.reload(); }
+                else alert('❌ ' + res.message);
+            })
+            .catch(() => alert('Could not connect to server. Please try again.'));
+    }
+
+    function submitQuestionnaire() {
+        const q1 = document.getElementById('q1').value;
+        const q2 = document.getElementById('q2').value;
+        const q3 = document.getElementById('q3').value;
+        const q4 = document.getElementById('q4').value;
+
+        if (!q1 || !q2 || !q3 || !q4) {
+            return alert("Please answer all questions before submitting.");
+        }
+
+        const isEligible = (q1 === "No" && q2 === "No" && q3 === "No" && q4 === "No");
+        
+        const params = new URLSearchParams();
+        params.append('isEligible', isEligible);
+
+        fetch('../api/donor/eligibility', { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(res => { 
+                if(res.status === 'success') {
+                    alert(isEligible ? "✅ You are eligible! Your dashboard has been updated." : "⚠️ You are currently NOT eligible to donate.");
+                    location.reload(); 
+                } else {
+                    alert(res.message); 
+                }
+            })
+            .catch(err => console.error(err));
+    }
+
+    function loadProfile() {
+        fetch('../api/donor/profile')
+            .then(res => res.json())
+            .then(data => {
+                if (data.name) document.getElementById('prof-name').value = data.name;
+                if (data.phone) document.getElementById('prof-phone').value = data.phone;
+                if (data.bloodType) document.getElementById('prof-blood').value = data.bloodType;
+                if (data.rhFactor) document.getElementById('prof-rh').value = data.rhFactor;
+            })
+            .catch(err => console.error("Error loading profile:", err));
+    }
+
+    function updateProfile() {
+        const params = new URLSearchParams({
+            name: document.getElementById('prof-name').value,
+            phone: document.getElementById('prof-phone').value,
+            bloodType: document.getElementById('prof-blood').value,
+            rhFactor: document.getElementById('prof-rh').value
+        });
+
+        fetch('../api/donor/profile', { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(res => { 
+                if(res.status === 'success') {
+                    alert('✅ Profile updated successfully!');
+                    location.reload(); 
+                } else {
+                    alert('Error: ' + res.message); 
+                }
+            })
+            .catch(err => console.error(err));
+    }
+    // ADDED: Load real-time donation history from the database
+    function loadDonationHistory() {
+        const tbody      = document.getElementById('full-history-body');
+        const loading    = document.getElementById('history-loading');
+        const table      = document.getElementById('history-table');
+        const emptyMsg   = document.getElementById('history-empty');
+
+        // Show loading state
+        if (loading) loading.style.display = 'block';
+        if (table)   table.style.display   = 'none';
+        if (emptyMsg) emptyMsg.style.display = 'none';
+        if (tbody)    tbody.innerHTML = '';
+
+        fetch('../api/donor/history')
+            .then(res => res.json())
+            .then(data => {
+                if (loading) loading.style.display = 'none';
+
+                if (!data || data.length === 0 || data.error) {
+                    if (emptyMsg) emptyMsg.style.display = 'block';
+                    return;
+                }
+
+                if (table) table.style.display = 'table';
+
+                data.forEach(record => {
+                    const d = new Date(record.date);
+                    const formattedDate = d.toLocaleDateString('default', { day: '2-digit', month: 'short', year: 'numeric' });
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td>${record.time || '--'}</td>
+                        <td>${record.center}</td>
+                        <td>${record.location || '--'}</td>
+                        <td><span class="appt-status status-completed">${record.status}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(err => {
+                if (loading) loading.style.display = 'none';
+                if (emptyMsg) {
+                    emptyMsg.style.display = 'block';
+                    emptyMsg.innerText = 'Could not load donation history. Please try again.';
+                }
+                console.error('Error loading donation history:', err);
+            });
+    }
+</script>
+</body>
+</html>
